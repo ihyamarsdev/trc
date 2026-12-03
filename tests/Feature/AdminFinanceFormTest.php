@@ -47,7 +47,7 @@ class AdminFinanceFormTest extends TestCase
         ]);
     }
 
-    public function test_real_option_uses_manual_student_count_and_tax_is_applied_to_total(): void
+    public function test_tax_choices_invoice_and_tax_base_do_not_fill_the_tax_amount(): void
     {
         $record = $this->makeRecord();
 
@@ -56,12 +56,39 @@ class AdminFinanceFormTest extends TestCase
             ->set('data.real_count', 10)
             ->set('data.option_price', 'real')
             ->assertSet('data.total', 1000000.0)
+            ->set('data.invoice_amount', 1000000)
             ->set('data.tax_rates', ['11', 'custom'])
             ->set('data.tax_custom_rate', '1')
-            ->assertSet('data.tax_amount', 120000.0)
-            ->set('data.real_count', 20)
-            ->assertSet('data.total', 2000000.0)
-            ->assertSet('data.tax_amount', 240000.0);
+            ->set('data.tax_base', 500000)
+            ->assertSet('data.tax_amount', null)
+            ->assertSet('data.total_received', 1000000.0);
+    }
+
+    public function test_a_manual_tax_amount_flows_into_the_totals_and_is_saved_with_its_note(): void
+    {
+        $record = $this->makeRecord();
+
+        Livewire::test(EditAdmin::class, ['record' => $record->getKey()])
+            ->set('data.price', 100000)
+            ->set('data.implementer_count', 5)
+            ->set('data.option_price', 'implementer_5')
+            ->set('data.tax_rates', ['11'])
+            ->set('data.tax_base', 450000)
+            ->set('data.tax_amount', 55555)
+            ->assertSet('data.total_received', 444445.0)
+            ->assertSet('data.total_net', 444445.0)
+            ->set('data.tax_note', 'PPh dibulatkan sesuai bukti potong')
+            ->set('data.price', 200000)
+            ->assertSet('data.total', 1000000.0)
+            ->assertSet('data.tax_amount', 55555)
+            ->assertSet('data.total_received', 944445.0)
+            ->callAction('saveHeader')
+            ->assertHasNoFormErrors();
+
+        $record->refresh();
+        $this->assertEquals(55555, $record->tax_amount);
+        $this->assertEquals(450000, $record->tax_base);
+        $this->assertSame('PPh dibulatkan sesuai bukti potong', $record->tax_note);
     }
 
     public function test_total_breakdown_subtracts_tax_then_total_support_school(): void
@@ -74,18 +101,18 @@ class AdminFinanceFormTest extends TestCase
             ->set('data.option_price', 'implementer_5')
             ->assertSet('data.total', 500000.0)
             ->assertSet('data.total_received', 500000.0)
-            ->set('data.tax_rates', ['11'])
-            ->assertSet('data.tax_amount', 55000.0)
+            ->set('data.tax_amount', 55000)
             ->assertSet('data.total_received', 445000.0)
             ->assertSet('data.total_net', 445000.0)
             ->set('data.total_support_school', 20000)
             ->assertSet('data.total_net', 425000.0)
             ->set('data.price', 200000)
             ->assertSet('data.total', 1000000.0)
-            ->assertSet('data.total_received', 890000.0)
-            ->assertSet('data.total_net', 870000.0)
+            ->assertSet('data.tax_amount', 55000.0)
+            ->assertSet('data.total_received', 945000.0)
+            ->assertSet('data.total_net', 925000.0)
             ->set('data.total_support_school', null)
-            ->assertSet('data.total_net', 890000.0);
+            ->assertSet('data.total_net', 945000.0);
     }
 
     public function test_payment_via_and_total_fields_are_in_the_total_section(): void
@@ -130,11 +157,8 @@ class AdminFinanceFormTest extends TestCase
         $this->assertSame('2026-11-02', $record->refresh()->support_school_date->toDateString());
     }
 
-    public function test_tax_rate_total_sums_selected_rates_and_manual_rate(): void
+    public function test_tax_rate_labels_include_the_manual_rate(): void
     {
-        $this->assertSame(13.5, SharedSchema::taxRateTotal(['11', '2', '0.5'], null));
-        $this->assertSame(1.5, SharedSchema::taxRateTotal(['custom'], '1.5'));
-        $this->assertSame(0.0, SharedSchema::taxRateTotal(null, '3'));
         $this->assertSame(['11%', '0,5%', '1,25%'], SharedSchema::taxRateLabels(['11', '0.5', 'custom'], '1.25'));
     }
 

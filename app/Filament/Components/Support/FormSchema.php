@@ -12,6 +12,7 @@ use Filament\Forms\Components\Group;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
@@ -158,18 +159,23 @@ class FormSchema
                         CheckboxList::make('tax_rates')
                             ->label('Pilih Pajak')
                             ->options(fn (Get $get): array => Option::choices(OptionGroup::Tax, (array) $get('tax_rates')) + ['custom' => 'Isi Manual'])
-                            ->live()
-                            ->afterStateUpdated(fn (Get $get, Set $set) => SharedSchema::syncTax($get, $set)),
+                            ->live(),
                         TextInput::make('tax_custom_rate')
                             ->label('Pajak Manual')
                             ->suffix('%')
                             ->numeric()
                             ->minValue(0)
-                            ->live(debounce: 1000)
-                            ->visible(fn (Get $get): bool => in_array('custom', (array) $get('tax_rates'), true))
-                            ->afterStateUpdated(fn (Get $get, Set $set) => SharedSchema::syncTax($get, $set)),
+                            ->visible(fn (Get $get): bool => in_array('custom', (array) $get('tax_rates'), true)),
+                        self::rupiah('tax_base', 'Dasar Perhitungan Pajak'),
                     ]),
-                    self::rupiah('tax_amount', 'Nominal Pajak')->readOnly(),
+                    self::rupiah('tax_amount', 'Nominal Pajak')
+                        ->helperText('Diisi manual')
+                        ->live(debounce: 1000)
+                        ->afterStateUpdated(fn (Get $get, Set $set) => SharedSchema::syncReceived($get, $set)),
+                    Textarea::make('tax_note')
+                        ->label('Catatan Pajak')
+                        ->rows(2)
+                        ->columnSpanFull(),
                 ]),
 
             Section::make('Total')

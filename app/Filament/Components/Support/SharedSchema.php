@@ -30,7 +30,7 @@ class SharedSchema
     }
 
     /**
-     * Recalculate "Total Dana Sesuai SPJ" from price and the selected count option, then the tax.
+     * Recalculate "Total Dana Sesuai SPJ" from price and the selected count option, then the received and net totals.
      */
     public static function syncTotal(Get $get, Set $set): void
     {
@@ -43,24 +43,24 @@ class SharedSchema
             $count = (float) ($matches[0] ?? 0);
         }
 
-        $set('total', (float) $get('price') * $count);
+        $total = (float) $get('price') * $count;
+        $set('total', $total);
 
-        self::syncTax($get, $set);
+        self::syncReceived($get, $set, $total);
     }
 
     /**
-     * Recalculate "Nominal Pajak" as the selected tax percentages applied to "Total Dana Sesuai SPJ",
-     * then the money received and the net total that depend on it.
+     * "Total Uang Masuk Rekening" = "Total Dana Sesuai SPJ" minus the manually typed "Nominal Pajak",
+     * then the net total. `$total` is passed in right after it was set, because the state is not re-read
+     * until the request ends.
      */
-    public static function syncTax(Get $get, Set $set): void
+    public static function syncReceived(Get $get, Set $set, ?float $total = null): void
     {
-        $rate = self::taxRateTotal($get('tax_rates'), $get('tax_custom_rate'));
-        $tax = round((float) $get('total') * $rate / 100);
+        $received = ($total ?? (float) $get('total')) - (float) $get('tax_amount');
 
-        $set('tax_amount', $tax);
-        $set('total_received', (float) $get('total') - $tax);
+        $set('total_received', $received);
 
-        self::syncNet($get, $set, (float) $get('total') - $tax);
+        self::syncNet($get, $set, $received);
     }
 
     /**
@@ -73,22 +73,6 @@ class SharedSchema
         $received ??= (float) $get('total_received');
 
         $set('total_net', $received - (float) $get('total_support_school'));
-    }
-
-    /**
-     * Sum of the selected tax percentages; the `custom` choice uses the manually typed percentage.
-     *
-     * @param  array<int|string, int|string>|null  $rates
-     */
-    public static function taxRateTotal(?array $rates, mixed $customRate): float
-    {
-        $total = 0.0;
-
-        foreach ($rates ?? [] as $rate) {
-            $total += $rate === 'custom' ? (float) $customRate : (float) $rate;
-        }
-
-        return $total;
     }
 
     /**

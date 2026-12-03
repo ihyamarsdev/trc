@@ -56,7 +56,9 @@ class FinanceFinanceFormTest extends TestCase
             ->set('data.option_price', 'real')
             ->assertSet('data.total', 1000000.0)
             ->set('data.tax_rates', ['11', '2'])
-            ->assertSet('data.tax_amount', 130000.0);
+            ->assertSet('data.tax_amount', null)
+            ->set('data.tax_amount', 130000)
+            ->assertSet('data.total_received', 870000.0);
     }
 
     public function test_finance_form_has_requested_fields_and_no_trc_or_mitra(): void
@@ -68,6 +70,8 @@ class FinanceFinanceFormTest extends TestCase
             ->assertFormFieldExists('support_school')
             ->assertFormFieldExists('tax_rates')
             ->assertFormFieldExists('tax_amount')
+            ->assertFormFieldExists('tax_base')
+            ->assertFormFieldExists('tax_note')
             ->assertFormFieldDoesNotExist('student_count_1')
             ->assertFormFieldDoesNotExist('mitra_difference')
             ->assertFormFieldDoesNotExist('ss_difference')
