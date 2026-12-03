@@ -279,22 +279,24 @@ class InfolistSchema
                 ->compact()
                 ->columns(['default' => 1])
                 ->schema([
-                    self::optionText('payment_name', 'Pembayaran Via', OptionGroup::PaymentVia)
-                        ->badge()
-                        ->color('gray'),
-                    self::money('total', 'Total Dana Sesuai SPJ'),
                     Grid::make(['default' => 1, 'sm' => 2])
                         ->schema([
-                            self::money('total_received', 'Total Uang Masuk Rekening'),
+                            self::optionText('payment_name', 'Pembayaran Via', OptionGroup::PaymentVia)
+                                ->badge()
+                                ->color('gray'),
                             self::optionText('bank_name', 'Bank', OptionGroup::Bank)
                                 ->badge()
                                 ->color('gray'),
                         ]),
-                    Grid::make(['default' => 1, 'sm' => 2])
-                        ->schema([
-                            self::money('total_support_school', 'Realisasi SS'),
-                            self::date('support_school_date', 'Tgl SS Dikirim')->placeholder(self::EMPTY),
-                        ]),
+                    ...collect([
+                        ['total_received', 'Uang Masuk Rekening Tahap 1', 'received_date', 'Tgl Masuk Tahap 1'],
+                        ['total_received_2', 'Uang Masuk Rekening Tahap 2', 'received_2_date', 'Tgl Masuk Tahap 2'],
+                        ['total_support_school', 'Realisasi SS 1', 'support_school_date', 'Tgl SS 1 Dikirim'],
+                        ['total_support_school_2', 'Realisasi SS 2', 'support_school_2_date', 'Tgl SS 2 Dikirim'],
+                    ])->map(fn (array $part): Grid => Grid::make(['default' => 1, 'sm' => 2])->schema([
+                        self::money($part[0], $part[1]),
+                        self::date($part[2], $part[3])->placeholder(self::EMPTY),
+                    ]))->all(),
                     self::money('total_net', 'Total Net')
                         ->size(TextEntrySize::Large)
                         ->weight(FontWeight::Bold)

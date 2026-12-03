@@ -46,7 +46,7 @@ class FinanceFinanceFormTest extends TestCase
         ]);
     }
 
-    public function test_real_option_and_tax_recalculate_total_in_finance_form(): void
+    public function test_real_option_sets_the_total_and_payments_set_the_net_in_finance_form(): void
     {
         $record = $this->makeRecord();
 
@@ -55,9 +55,9 @@ class FinanceFinanceFormTest extends TestCase
             ->set('data.real_count', 10)
             ->set('data.option_price', 'real')
             ->assertSet('data.total', 1000000.0)
-            ->assertSet('data.tax_amount', null)
-            ->set('data.tax_amount', 130000)
-            ->assertSet('data.total_received', 870000.0);
+            ->set('data.total_received', 900000)
+            ->set('data.total_support_school', 50000)
+            ->assertSet('data.total_net', 850000.0);
     }
 
     public function test_finance_form_has_requested_fields_and_no_trc_or_mitra(): void

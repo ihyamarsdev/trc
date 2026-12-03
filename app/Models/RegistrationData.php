@@ -105,6 +105,11 @@ class RegistrationData extends Model
         'total_received',
         'total_support_school',
         'support_school_date',
+        'received_date',
+        'total_received_2',
+        'received_2_date',
+        'total_support_school_2',
+        'support_school_2_date',
         'bank_name',
         'cb,',
         'status_id', // Foreign key to statuses table
@@ -119,6 +124,9 @@ class RegistrationData extends Model
         'spk' => 'datetime',
         'payment_date' => 'datetime',
         'support_school_date' => 'datetime',
+        'received_date' => 'datetime',
+        'received_2_date' => 'datetime',
+        'support_school_2_date' => 'datetime',
         'group' => 'datetime',
         'implementation_estimate' => 'datetime',
     ];

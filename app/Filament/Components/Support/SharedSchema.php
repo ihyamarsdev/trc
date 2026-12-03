@@ -30,7 +30,7 @@ class SharedSchema
     }
 
     /**
-     * Recalculate "Total Dana Sesuai SPJ" from price and the selected count option, then the received and net totals.
+     * Recalculate "Total Dana Sesuai SPJ" (hidden, printed on the SPK and kwitansi) from price and the selected count option.
      */
     public static function syncTotal(Get $get, Set $set): void
     {
@@ -43,36 +43,16 @@ class SharedSchema
             $count = (float) ($matches[0] ?? 0);
         }
 
-        $total = (float) $get('price') * $count;
-        $set('total', $total);
-
-        self::syncReceived($get, $set, $total);
+        $set('total', (float) $get('price') * $count);
     }
 
     /**
-     * "Total Uang Masuk Rekening" = "Total Dana Sesuai SPJ" minus the manually typed "Nominal Pajak",
-     * then the net total. `$total` is passed in right after it was set, because the state is not re-read
-     * until the request ends.
+     * "Total Net" = money received in both payment stages minus both SS transfers, all typed by Finance.
      */
-    public static function syncReceived(Get $get, Set $set, ?float $total = null): void
+    public static function syncNet(Get $get, Set $set): void
     {
-        $received = ($total ?? (float) $get('total')) - (float) $get('tax_amount');
-
-        $set('total_received', $received);
-
-        self::syncNet($get, $set, $received);
-    }
-
-    /**
-     * "Total Net" = money received in the account minus the manually entered total SS.
-     * `$received` is passed in right after `total_received` was set, because the state
-     * is not re-read until the request ends.
-     */
-    public static function syncNet(Get $get, Set $set, ?float $received = null): void
-    {
-        $received ??= (float) $get('total_received');
-
-        $set('total_net', $received - (float) $get('total_support_school'));
+        $set('total_net', (float) $get('total_received') + (float) $get('total_received_2')
+            - (float) $get('total_support_school') - (float) $get('total_support_school_2'));
     }
 
     /**

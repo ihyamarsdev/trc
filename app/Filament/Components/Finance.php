@@ -95,12 +95,18 @@ class Finance
             TextColumn::make('total')
                 ->label('Total Dana Sesuai SPJ')
                 ->prefix('Rp.'),
-            TextColumn::make('total_received')->label('Total Uang Masuk Rekening')->prefix('Rp.'),
             TextColumn::make('bank_name')->label('Bank'),
-            TextColumn::make('total_support_school')->label('Realisasi SS')->prefix('Rp.'),
-            TextColumn::make('support_school_date')
-                ->label('Tgl SS Dikirim')
-                ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->translatedFormat('l, jS F Y') : '-'),
+            ...collect([
+                ['total_received', 'Uang Masuk Rekening Tahap 1', 'received_date', 'Tgl Masuk Tahap 1'],
+                ['total_received_2', 'Uang Masuk Rekening Tahap 2', 'received_2_date', 'Tgl Masuk Tahap 2'],
+                ['total_support_school', 'Realisasi SS 1', 'support_school_date', 'Tgl SS 1 Dikirim'],
+                ['total_support_school_2', 'Realisasi SS 2', 'support_school_2_date', 'Tgl SS 2 Dikirim'],
+            ])->flatMap(fn (array $part): array => [
+                TextColumn::make($part[0])->label($part[1])->prefix('Rp.'),
+                TextColumn::make($part[2])
+                    ->label($part[3])
+                    ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->translatedFormat('l, jS F Y') : '-'),
+            ])->all(),
             TextColumn::make('total_net')->label('Total Net')->prefix('Rp.'),
 
             TextColumn::make('spk')

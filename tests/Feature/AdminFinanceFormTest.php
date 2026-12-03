@@ -47,24 +47,17 @@ class AdminFinanceFormTest extends TestCase
         ]);
     }
 
-    public function test_a_manual_tax_amount_flows_into_the_totals_and_is_saved_with_its_note(): void
+    public function test_the_manual_tax_amount_is_saved_with_its_note_and_changes_no_other_field(): void
     {
         $record = $this->makeRecord();
 
         Livewire::test(EditAdmin::class, ['record' => $record->getKey()])
-            ->set('data.price', 100000)
-            ->set('data.implementer_count', 5)
-            ->set('data.option_price', 'implementer_5')
             ->set('data.invoice_amount', 450000)
             ->assertSet('data.tax_amount', null)
             ->set('data.tax_amount', 55555)
-            ->assertSet('data.total_received', 444445.0)
-            ->assertSet('data.total_net', 444445.0)
+            ->assertSet('data.total_received', null)
+            ->assertSet('data.total_net', null)
             ->set('data.tax_note', 'PPh dibulatkan sesuai bukti potong')
-            ->set('data.price', 200000)
-            ->assertSet('data.total', 1000000.0)
-            ->assertSet('data.tax_amount', 55555)
-            ->assertSet('data.total_received', 944445.0)
             ->callAction('saveHeader')
             ->assertHasNoFormErrors();
 
@@ -73,7 +66,7 @@ class AdminFinanceFormTest extends TestCase
         $this->assertSame('PPh dibulatkan sesuai bukti potong', $record->tax_note);
     }
 
-    public function test_total_breakdown_subtracts_tax_then_total_support_school(): void
+    public function test_total_net_is_both_payments_minus_both_support_school_transfers(): void
     {
         $record = $this->makeRecord();
 
@@ -82,19 +75,26 @@ class AdminFinanceFormTest extends TestCase
             ->set('data.implementer_count', 5)
             ->set('data.option_price', 'implementer_5')
             ->assertSet('data.total', 500000.0)
-            ->assertSet('data.total_received', 500000.0)
-            ->set('data.tax_amount', 55000)
-            ->assertSet('data.total_received', 445000.0)
-            ->assertSet('data.total_net', 445000.0)
+            ->assertSet('data.total_received', null)
+            ->set('data.total_received', 300000)
+            ->assertSet('data.total_net', 300000.0)
+            ->set('data.total_received_2', 150000)
+            ->assertSet('data.total_net', 450000.0)
             ->set('data.total_support_school', 20000)
+            ->set('data.total_support_school_2', 5000)
             ->assertSet('data.total_net', 425000.0)
-            ->set('data.price', 200000)
-            ->assertSet('data.total', 1000000.0)
-            ->assertSet('data.tax_amount', 55000.0)
-            ->assertSet('data.total_received', 945000.0)
-            ->assertSet('data.total_net', 925000.0)
-            ->set('data.total_support_school', null)
-            ->assertSet('data.total_net', 945000.0);
+            ->set('data.received_date', '2026-12-01')
+            ->set('data.received_2_date', '2026-12-20')
+            ->set('data.support_school_2_date', '2026-12-21')
+            ->callAction('saveHeader')
+            ->assertHasNoFormErrors();
+
+        $record->refresh();
+        $this->assertEquals(500000, $record->total);
+        $this->assertEquals(425000, $record->total_net);
+        $this->assertEquals(150000, $record->total_received_2);
+        $this->assertSame('2026-12-20', $record->received_2_date->toDateString());
+        $this->assertSame('2026-12-21', $record->support_school_2_date->toDateString());
     }
 
     public function test_payment_via_and_total_fields_are_in_the_total_section(): void
@@ -105,7 +105,12 @@ class AdminFinanceFormTest extends TestCase
             ->assertFormFieldExists('payment_name')
             ->assertFormFieldExists('bank_name')
             ->assertFormFieldExists('total_received')
+            ->assertFormFieldExists('received_date')
+            ->assertFormFieldExists('total_received_2')
+            ->assertFormFieldExists('received_2_date')
             ->assertFormFieldExists('total_support_school')
+            ->assertFormFieldExists('total_support_school_2')
+            ->assertFormFieldExists('support_school_2_date')
             ->assertFormFieldExists('total_net');
     }
 

@@ -7,6 +7,7 @@ use App\Models\Option;
 use Filament\Forms\Components\Component;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
@@ -154,9 +155,7 @@ class FormSchema
                 ->columns(['default' => 1, 'sm' => 2])
                 ->schema([
                     // onBlur: a round-trip while typing fights the currency mask and resets the input.
-                    self::rupiah('tax_amount', 'Nominal Pajak')
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (Get $get, Set $set) => SharedSchema::syncReceived($get, $set)),
+                    self::rupiah('tax_amount', 'Nominal Pajak'),
                     Textarea::make('tax_note')
                         ->label('Catatan Pajak')
                         ->rows(2),
@@ -166,28 +165,22 @@ class FormSchema
                 ->icon('heroicon-o-currency-dollar')
                 ->columns(1)
                 ->schema([
-                    self::optionSelect('payment_name', 'Pembayaran Via', OptionGroup::PaymentVia),
-                    self::rupiah('total', 'Total Dana Sesuai SPJ')->readOnly(),
                     Grid::make(['default' => 1, 'sm' => 2])
                         ->schema([
-                            self::rupiah('total_received', 'Total Uang Masuk Rekening')
-                                ->helperText('Total SPJ dikurangi Pajak')
-                                ->readOnly(),
+                            self::optionSelect('payment_name', 'Pembayaran Via', OptionGroup::PaymentVia),
                             self::optionSelect('bank_name', 'Bank', OptionGroup::Bank)
                                 ->in(fn (?Model $record): array => array_keys(Option::choices(OptionGroup::Bank, $record?->bank_name)))
                                 ->native(false)
                                 ->placeholder('Pilih bank'),
                         ]),
-                    Grid::make(['default' => 1, 'sm' => 2])
-                        ->schema([
-                            self::rupiah('total_support_school', 'Realisasi SS')
-                                ->helperText('Diisi manual')
-                                ->live(debounce: 1000)
-                                ->afterStateUpdated(fn (Get $get, Set $set) => SharedSchema::syncNet($get, $set)),
-                            self::date('support_school_date', 'Tgl SS Dikirim'),
-                        ]),
+                    // Not shown, but still calculated and saved: the SPK and kwitansi print it.
+                    Hidden::make('total'),
+                    self::netPart('total_received', 'Uang Masuk Rekening Tahap 1', 'received_date', 'Tgl Masuk Tahap 1'),
+                    self::netPart('total_received_2', 'Uang Masuk Rekening Tahap 2', 'received_2_date', 'Tgl Masuk Tahap 2'),
+                    self::netPart('total_support_school', 'Realisasi SS 1', 'support_school_date', 'Tgl SS 1 Dikirim'),
+                    self::netPart('total_support_school_2', 'Realisasi SS 2', 'support_school_2_date', 'Tgl SS 2 Dikirim'),
                     self::rupiah('total_net', 'Total Net')
-                        ->helperText('Total Uang Masuk dikurangi Realisasi SS')
+                        ->helperText('Uang Masuk Tahap 1 + 2 dikurangi Realisasi SS 1 + 2')
                         ->readOnly(),
                 ]),
 
@@ -199,6 +192,21 @@ class FormSchema
                     self::date('spk', 'Jadwal SPK'),
                 ]),
         ];
+    }
+
+    /**
+     * A manually typed amount that feeds "Total Net", with the date it moved next to it.
+     * onBlur: a round-trip while typing fights the currency mask and resets the input.
+     */
+    private static function netPart(string $amount, string $amountLabel, string $date, string $dateLabel): Grid
+    {
+        return Grid::make(['default' => 1, 'sm' => 2])
+            ->schema([
+                self::rupiah($amount, $amountLabel)
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(fn (Get $get, Set $set) => SharedSchema::syncNet($get, $set)),
+                self::date($date, $dateLabel),
+            ]);
     }
 
     private static function date(string $name, string $label): DatePicker
