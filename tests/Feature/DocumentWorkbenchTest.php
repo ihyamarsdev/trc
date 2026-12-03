@@ -335,6 +335,18 @@ class DocumentWorkbenchTest extends TestCase
         $this->assertSame('505', $record->refresh()->number_spk);
     }
 
+    public function test_the_spk_opens_when_the_registration_date_is_empty(): void
+    {
+        $this->actAs('finance');
+        $record = $this->record(['type' => 'tka', 'date_register' => null, 'years' => '2026']);
+
+        Livewire::test(DocumentWorkbench::class, ['record' => $record])
+            ->assertSet('data.document', 'spk-tka')
+            ->assertOk();
+
+        $this->assertSame('-', DocumentData::spk($record)['tanggal']);
+    }
+
     public function test_the_mandiri_invoice_note_is_saved_printed_and_limited(): void
     {
         $this->actAs('finance');

@@ -41,10 +41,13 @@ class DocumentData
         $price = self::wholeNumber($record->price);
         $total = self::wholeNumber($record->total);
 
+        // date_register can be empty on older records; show '-' instead of crashing the form.
+        $date = $record->date_register;
+
         return [
-            'deskripsi' => Format::formatTanggal($record->date_register->format('Y-m-d')),
+            'deskripsi' => $date ? Format::formatTanggal($date->format('Y-m-d')) : '-',
             'year' => $record->years,
-            'tanggal' => Format::tanggal($record->date_register->format('Y-m-d')),
+            'tanggal' => $date ? Format::tanggal($date->format('Y-m-d')) : '-',
             'to' => $record->principal,
             'jabatan' => 'KEPALA SEKOLAH '.$record->schools,
             'siswa' => $record->student_count,
@@ -57,8 +60,8 @@ class DocumentData
             'province' => $record->provinces,
             'schools' => $record->schools,
             'alamat' => collect([$record->area, $record->district, $record->regencies, $record->provinces])->filter()->implode(', '),
-            'bulan_romawi' => self::ROMAN_MONTHS[$record->date_register->month - 1],
-            'tahun' => $record->date_register->year,
+            'bulan_romawi' => $date ? self::ROMAN_MONTHS[$date->month - 1] : '-',
+            'tahun' => $date?->year ?? $record->years,
             'nomor' => $record->number_spk ?? '',
         ];
     }
