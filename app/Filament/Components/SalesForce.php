@@ -150,6 +150,11 @@ class SalesForce
     public static function filters(): array
     {
         return [
+            Tables\Filters\SelectFilter::make('years')
+                ->label('Tahun')
+                ->options(Option::list(OptionGroup::Year, onlyActive: false))
+                ->default(now('Asia/Jakarta')->format('Y'))
+                ->indicator('Tahun'),
             Tables\Filters\SelectFilter::make('type')
                 ->label('Program')
                 ->options(Option::list(OptionGroup::Program, onlyActive: false))
