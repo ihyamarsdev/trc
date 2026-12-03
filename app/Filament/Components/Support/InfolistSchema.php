@@ -270,13 +270,7 @@ class InfolistSchema
                 ->compact()
                 ->columns(['default' => 2])
                 ->schema([
-                    TextEntry::make('tax_rates')
-                        ->label('Pilihan Pajak')
-                        ->badge()
-                        ->state(fn (Model $record): array => SharedSchema::taxRateLabels($record->tax_rates, $record->tax_custom_rate))
-                        ->placeholder('Tanpa Pajak'),
                     self::money('tax_amount', 'Nominal Pajak'),
-                    self::money('tax_base', 'Dasar Perhitungan Pajak'),
                     TextEntry::make('tax_note')->label('Catatan Pajak')->placeholder(self::EMPTY),
                 ]),
 

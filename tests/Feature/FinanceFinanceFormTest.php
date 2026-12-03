@@ -55,7 +55,6 @@ class FinanceFinanceFormTest extends TestCase
             ->set('data.real_count', 10)
             ->set('data.option_price', 'real')
             ->assertSet('data.total', 1000000.0)
-            ->set('data.tax_rates', ['11', '2'])
             ->assertSet('data.tax_amount', null)
             ->set('data.tax_amount', 130000)
             ->assertSet('data.total_received', 870000.0);
@@ -68,10 +67,9 @@ class FinanceFinanceFormTest extends TestCase
         Livewire::test(EditFinance::class, ['record' => $record->getKey()])
             ->assertFormFieldExists('invoice_amount')
             ->assertFormFieldExists('support_school')
-            ->assertFormFieldExists('tax_rates')
             ->assertFormFieldExists('tax_amount')
-            ->assertFormFieldExists('tax_base')
             ->assertFormFieldExists('tax_note')
+            ->assertFormFieldDoesNotExist('tax_rates')
             ->assertFormFieldDoesNotExist('student_count_1')
             ->assertFormFieldDoesNotExist('mitra_difference')
             ->assertFormFieldDoesNotExist('ss_difference')
@@ -79,13 +77,24 @@ class FinanceFinanceFormTest extends TestCase
             ->assertFormFieldIsHidden('real_count');
     }
 
-    public function test_finance_view_page_renders_tax_labels(): void
+    public function test_a_status_from_before_finance_shows_its_name_not_its_id(): void
     {
         $record = $this->makeRecord();
-        $record->update(['tax_rates' => ['2', '0.5'], 'tax_amount' => '25000']);
+        $service = Status::create(['name' => 'Rekap download', 'description' => 'd', 'color' => 'blue', 'order' => 9, 'category' => 'service']);
+        $record->update(['status_id' => $service->id]);
+
+        Livewire::test(EditFinance::class, ['record' => $record->getKey()])
+            ->assertSee('Rekap download')
+            ->assertSee('Status Finance');
+    }
+
+    public function test_finance_view_page_shows_the_tax_amount_and_note(): void
+    {
+        $record = $this->makeRecord();
+        $record->update(['tax_amount' => '25000', 'tax_note' => 'PPh 23']);
 
         Livewire::test(ViewFinance::class, ['record' => $record->getKey()])
             ->assertSuccessful()
-            ->assertSee(['2%', '0,5%']);
+            ->assertSee('PPh 23');
     }
 }

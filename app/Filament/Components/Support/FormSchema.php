@@ -4,11 +4,9 @@ namespace App\Filament\Components\Support;
 
 use App\Filament\Enum\OptionGroup;
 use App\Models\Option;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Component;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Grid;
-use Filament\Forms\Components\Group;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
@@ -155,27 +153,13 @@ class FormSchema
                 ->icon('heroicon-o-scale')
                 ->columns(['default' => 1, 'sm' => 2])
                 ->schema([
-                    Group::make([
-                        CheckboxList::make('tax_rates')
-                            ->label('Pilih Pajak')
-                            ->options(fn (Get $get): array => Option::choices(OptionGroup::Tax, (array) $get('tax_rates')) + ['custom' => 'Isi Manual'])
-                            ->live(),
-                        TextInput::make('tax_custom_rate')
-                            ->label('Pajak Manual')
-                            ->suffix('%')
-                            ->numeric()
-                            ->minValue(0)
-                            ->visible(fn (Get $get): bool => in_array('custom', (array) $get('tax_rates'), true)),
-                        self::rupiah('tax_base', 'Dasar Perhitungan Pajak'),
-                    ]),
+                    // onBlur: a round-trip while typing fights the currency mask and resets the input.
                     self::rupiah('tax_amount', 'Nominal Pajak')
-                        ->helperText('Diisi manual')
-                        ->live(debounce: 1000)
+                        ->live(onBlur: true)
                         ->afterStateUpdated(fn (Get $get, Set $set) => SharedSchema::syncReceived($get, $set)),
                     Textarea::make('tax_note')
                         ->label('Catatan Pajak')
-                        ->rows(2)
-                        ->columnSpanFull(),
+                        ->rows(2),
                 ]),
 
             Section::make('Total')

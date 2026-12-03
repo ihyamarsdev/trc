@@ -101,7 +101,6 @@ class RegistrationData extends Model
         'tax_rates',
         'tax_custom_rate',
         'tax_amount',
-        'tax_base',
         'tax_note',
         'total_received',
         'total_support_school',

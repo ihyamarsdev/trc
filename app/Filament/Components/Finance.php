@@ -39,8 +39,9 @@ class Finance
                         ->relationship(
                             name: 'status',
                             titleAttribute: 'name',
-                            modifyQueryUsing: fn (Builder $query) => $query
-                                ->where('order', '>', 9)
+                            // Keep the record's current status listed, or its id shows instead of its name.
+                            modifyQueryUsing: fn (Builder $query, ?Model $record) => $query
+                                ->where(fn (Builder $q) => $q->where('order', '>', 9)->orWhere('id', $record?->status_id))
                                 ->orderBy('order'),
                         )
                         ->searchable()

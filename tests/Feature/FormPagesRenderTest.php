@@ -62,7 +62,7 @@ class FormPagesRenderTest extends TestCase
     public static function editPages(): array
     {
         return [
-            'admin' => ['admin', EditAdmin::class, ['schools', 'principal_phone', 'account_count_created', 'price', 'tax_rates']],
+            'admin' => ['admin', EditAdmin::class, ['schools', 'principal_phone', 'account_count_created', 'price', 'tax_amount']],
             'sales' => ['sales', EditSales::class, ['schools', 'principal_phone', 'notes', 'implementation_estimate']],
             'service' => ['service', EditService::class, ['status_id', 'account_count_created', 'difference', 'pm']],
             'finance' => ['finance', EditFinance::class, ['status_id', 'price', 'tax_amount', 'payment_name']],

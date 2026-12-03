@@ -47,23 +47,6 @@ class AdminFinanceFormTest extends TestCase
         ]);
     }
 
-    public function test_tax_choices_invoice_and_tax_base_do_not_fill_the_tax_amount(): void
-    {
-        $record = $this->makeRecord();
-
-        Livewire::test(EditAdmin::class, ['record' => $record->getKey()])
-            ->set('data.price', 100000)
-            ->set('data.real_count', 10)
-            ->set('data.option_price', 'real')
-            ->assertSet('data.total', 1000000.0)
-            ->set('data.invoice_amount', 1000000)
-            ->set('data.tax_rates', ['11', 'custom'])
-            ->set('data.tax_custom_rate', '1')
-            ->set('data.tax_base', 500000)
-            ->assertSet('data.tax_amount', null)
-            ->assertSet('data.total_received', 1000000.0);
-    }
-
     public function test_a_manual_tax_amount_flows_into_the_totals_and_is_saved_with_its_note(): void
     {
         $record = $this->makeRecord();
@@ -72,8 +55,8 @@ class AdminFinanceFormTest extends TestCase
             ->set('data.price', 100000)
             ->set('data.implementer_count', 5)
             ->set('data.option_price', 'implementer_5')
-            ->set('data.tax_rates', ['11'])
-            ->set('data.tax_base', 450000)
+            ->set('data.invoice_amount', 450000)
+            ->assertSet('data.tax_amount', null)
             ->set('data.tax_amount', 55555)
             ->assertSet('data.total_received', 444445.0)
             ->assertSet('data.total_net', 444445.0)
@@ -87,7 +70,6 @@ class AdminFinanceFormTest extends TestCase
 
         $record->refresh();
         $this->assertEquals(55555, $record->tax_amount);
-        $this->assertEquals(450000, $record->tax_base);
         $this->assertSame('PPh dibulatkan sesuai bukti potong', $record->tax_note);
     }
 
@@ -169,8 +151,10 @@ class AdminFinanceFormTest extends TestCase
         Livewire::test(EditAdmin::class, ['record' => $record->getKey()])
             ->assertFormFieldExists('invoice_amount')
             ->assertFormFieldExists('support_school')
-            ->assertFormFieldExists('tax_rates')
             ->assertFormFieldExists('tax_amount')
+            ->assertFormFieldExists('tax_note')
+            ->assertFormFieldDoesNotExist('tax_rates')
+            ->assertFormFieldDoesNotExist('tax_custom_rate')
             ->assertFormFieldDoesNotExist('student_count_1')
             ->assertFormFieldDoesNotExist('mitra_difference')
             ->assertFormFieldDoesNotExist('ss_difference')
@@ -186,18 +170,19 @@ class AdminFinanceFormTest extends TestCase
             ->fillForm([
                 'invoice_amount' => 500000,
                 'support_school' => 25000,
-                'tax_rates' => ['2', '0.5'],
+                'tax_amount' => 12500,
+                'tax_note' => 'Bukti potong menyusul',
             ])
             ->callAction('saveHeader')
             ->assertHasNoErrors();
 
         $record->refresh();
-        $this->assertSame(['2', '0.5'], array_map('strval', $record->tax_rates));
+        $this->assertEquals(12500, $record->tax_amount);
         $this->assertEquals(500000, $record->invoice_amount);
         $this->assertEquals(25000, $record->support_school);
 
         Livewire::test(ViewAdmin::class, ['record' => $record->getKey()])
             ->assertSuccessful()
-            ->assertSee(['2%', '0,5%']);
+            ->assertSee('Bukti potong menyusul');
     }
 }

@@ -38,8 +38,9 @@ class Service
                         ->relationship(
                             name: 'status',
                             titleAttribute: 'name',
-                            modifyQueryUsing: fn (Builder $query) => $query
-                                ->whereBetween('order', [2, 10])
+                            // Keep the record's current status listed, or its id shows instead of its name.
+                            modifyQueryUsing: fn (Builder $query, ?Model $record) => $query
+                                ->where(fn (Builder $q) => $q->whereBetween('order', [2, 10])->orWhere('id', $record?->status_id))
                                 ->orderBy('order'),
                         )
                         ->searchable()

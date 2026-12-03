@@ -87,11 +87,11 @@ class InfolistViewPagesTest extends TestCase
             ->assertDontSee($absent);
     }
 
-    public function test_finance_tab_formats_option_and_tax(): void
+    public function test_finance_tab_formats_option(): void
     {
         $record = $this->makeRecord('admin');
 
         Livewire::test(ViewAdmin::class, ['record' => $record->getKey()])
-            ->assertSee(['Jumlah Pelaksanaan (5)', '11%', '0,5%']);
+            ->assertSee('Jumlah Pelaksanaan (5)');
     }
 }
