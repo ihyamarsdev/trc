@@ -103,7 +103,7 @@ class AdminTableFilterAndExportTest extends TestCase
         Livewire::test(ListAdmins::class)
             ->loadTable()
             ->mountTableBulkAction('Export', [$record->getKey()])
-            ->assertSee(['Pilih semua', 'Pendaftaran', 'Finance: Nominal & Pajak']);
+            ->assertSee([__('filament-forms::components.checkbox_list.actions.select_all.label'), 'Pendaftaran', 'Finance: Nominal & Pajak']);
     }
 
     public function test_export_uses_current_labels_and_choice_labels(): void

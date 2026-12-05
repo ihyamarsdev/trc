@@ -54,8 +54,9 @@ class SalesLeaderboardTest extends TestCase
         $text = $this->tableText(Livewire::test(SalesLeaderboard::class)->loadTable());
 
         $this->assertStringContainsString('Sales Alpha ANBK:2 Sekolah / 130 SiswaTKA:1 Sekolah / 50 Siswa Merah:0 Data / 0 SiswaKuning:1 Data / 50 SiswaBiru:0 Data / 0 SiswaHijau:1 Data / 100 Siswa 3 180 '.
-            'Sales Beta ANBK:1 Sekolah / 200 Siswa Merah:0 Data / 0 SiswaKuning:0 Data / 0 SiswaBiru:0 Data / 0 SiswaHijau:1 Data / 200 Siswa 1 200 '.
-            'Summary ANBK:3 Sekolah / 330 SiswaTKA:1 Sekolah / 50 Siswa Merah:0 Data / 0 SiswaKuning:1 Data / 50 SiswaBiru:0 Data / 0 SiswaHijau:2 Data / 300 Siswa 4 380', $text);
+            'Sales Beta ANBK:1 Sekolah / 200 Siswa Merah:0 Data / 0 SiswaKuning:0 Data / 0 SiswaBiru:0 Data / 0 SiswaHijau:1 Data / 200 Siswa 1 200 ', $text);
+        // footer totals; its label is a translated Filament string, so it is left out
+        $this->assertStringContainsString('ANBK:3 Sekolah / 330 SiswaTKA:1 Sekolah / 50 Siswa Merah:0 Data / 0 SiswaKuning:1 Data / 50 SiswaBiru:0 Data / 0 SiswaHijau:2 Data / 300 Siswa 4 380', $text);
     }
 
     public function test_filters_apply_to_rows_and_program_breakdown(): void

@@ -47,7 +47,8 @@ class OptionTest extends TestCase
     {
         $this->assertSame(['anbk', 'apps', 'snbt', 'tka', 'pasj'], array_keys(Option::list(OptionGroup::Program)));
         $this->assertSame(['PERIODE 1', 'PERIODE 2'], array_keys(Option::list(OptionGroup::Periode)));
-        $this->assertSame(['2024', '2025', '2026', '2027'], array_keys(Option::list(OptionGroup::Year)));
+        // PHP turns numeric string keys into integers.
+        $this->assertSame(['2024', '2025', '2026', '2027'], array_map('strval', array_keys(Option::list(OptionGroup::Year))));
         $this->assertSame(['SD', 'MI', 'SMP', 'MTS', 'SMA', 'MA', 'SMK'], array_keys(Option::list(OptionGroup::Jenjang)));
         $this->assertSame(['SIPLAH', 'SI/TF', 'CASH'], array_keys(Option::list(OptionGroup::PaymentVia)));
         $this->assertCount(4, Option::list(OptionGroup::Bank));
@@ -322,6 +323,6 @@ class OptionTest extends TestCase
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $this->assertDatabaseHas(RegistrationData::class, ['schools' => 'SMA Sales 2028', 'years' => '2028']);
+        $this->assertDatabaseHas(RegistrationData::class, ['schools' => 'SMA SALES 2028', 'years' => '2028']); // the sales form upper-cases school names
     }
 }
