@@ -50,7 +50,6 @@ class CheckOverdueEstimationsTest extends TestCase
         $overdueRecord = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $yellowStatus->id,
-            'status_color' => 'yellow',
             'implementation_estimate' => now()->addDays(2),
         ]);
 
@@ -73,7 +72,7 @@ class CheckOverdueEstimationsTest extends TestCase
         $overdueRecord->refresh();
 
         $this->assertEquals($redStatus->id, $overdueRecord->status_id);
-        $this->assertEquals('red', $overdueRecord->status_color);
+        $this->assertEquals('red', $overdueRecord->status->color);
         $this->assertEquals('red', $overdueRecord->latestStatusLog->status->color);
         $this->assertSame([$yellowStatus->id, $redStatus->id], $overdueRecord->activity()->orderBy('id')->pluck('status_id')->all());
         $this->assertSame('Melewati estimasi pelaksanaan', $overdueRecord->latestStatusLog->note);
@@ -108,7 +107,6 @@ class CheckOverdueEstimationsTest extends TestCase
         $futureRecord = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $yellowStatus->id,
-            'status_color' => 'yellow',
             'implementation_estimate' => now()->addDays(2),
         ]);
 
@@ -123,7 +121,7 @@ class CheckOverdueEstimationsTest extends TestCase
         $futureRecord->refresh();
 
         $this->assertEquals($yellowStatus->id, $futureRecord->status_id);
-        $this->assertEquals('yellow', $futureRecord->status_color);
+        $this->assertEquals('yellow', $futureRecord->status->color);
     }
 
     public function test_saving_a_record_does_not_silently_change_its_status(): void
@@ -140,7 +138,6 @@ class CheckOverdueEstimationsTest extends TestCase
         $record = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $yellowStatus->id,
-            'status_color' => 'yellow',
             'implementation_estimate' => now()->subHours(5),
         ]);
 
@@ -176,7 +173,6 @@ class CheckOverdueEstimationsTest extends TestCase
         $greenRecord = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $greenStatus->id,
-            'status_color' => 'green',
             'implementation_estimate' => now()->subDays(10),
         ]);
 
@@ -191,7 +187,7 @@ class CheckOverdueEstimationsTest extends TestCase
         $greenRecord->refresh();
 
         $this->assertEquals($greenStatus->id, $greenRecord->status_id);
-        $this->assertEquals('green', $greenRecord->status_color);
+        $this->assertEquals('green', $greenRecord->status->color);
         $this->assertEquals('green', $greenRecord->latestStatusLog->status->color);
     }
 

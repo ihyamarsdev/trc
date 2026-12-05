@@ -105,7 +105,7 @@ class SalesLeaderboard extends BaseWidget
                 fn (Database\Query\JoinClause $join) => $join->on('latest_rs.latest_id', '=', 'rs.id'),
             );
 
-        // One row per sales; colours come from the latest status log, not registration_data.status_color, which drifts.
+        // One row per sales; colours come from the latest status log.
         $leaderboardQuery = RegistrationData::query()
             ->leftJoinSub(
                 $latestStatusSubquery,

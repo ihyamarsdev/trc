@@ -129,7 +129,6 @@ class StatusTransitionTest extends TestCase
         $record->refresh();
 
         $this->assertSame('yellow', $record->status->color);
-        $this->assertSame('yellow', $record->status_color);
         $this->assertSame('Otomatis: data wajib sudah lengkap', $record->latestStatusLog->note);
         $this->assertSame(1, $service->notifications()->count());
     }
@@ -213,7 +212,6 @@ class StatusTransitionTest extends TestCase
             $record->refresh();
 
             $this->assertSame('green', $record->status->color);
-            $this->assertSame('green', $record->status_color);
             $this->assertSame('Ubah massal: Serentak Kab. Bogor', $record->latestStatusLog->note);
         }
 
@@ -242,7 +240,7 @@ class StatusTransitionTest extends TestCase
         $result = StatusTransition::changeMany($records, $this->statuses['blue'], $owner->id);
 
         $this->assertSame(['changed' => 501, 'unchanged' => 0], $result);
-        $this->assertSame(501, RegistrationData::where('status_id', $this->statuses['blue']->id)->where('status_color', 'blue')->count());
+        $this->assertSame(501, RegistrationData::where('status_id', $this->statuses['blue']->id)->count());
         $this->assertSame(501, RegistrationStatus::where('status_id', $this->statuses['blue']->id)->count());
     }
 

@@ -48,13 +48,11 @@ class TimelineResourceTest extends TestCase
         $redRecord = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $redStatus->id,
-            'status_color' => 'red',
         ]);
 
         $greenRecord = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $greenStatus->id,
-            'status_color' => 'green',
         ]);
 
         // 4. Query using TimelineResource's eloquent query
@@ -95,14 +93,12 @@ class TimelineResourceTest extends TestCase
         $redRecord = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $redStatus->id,
-            'status_color' => 'red',
             'implementation_estimate' => now(),
         ]);
 
         $greenRecord = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $greenStatus->id,
-            'status_color' => 'green',
             'implementation_estimate' => now(),
         ]);
 
@@ -139,7 +135,6 @@ class TimelineResourceTest extends TestCase
         $record = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $status->id,
-            'status_color' => 'green',
             'schools' => 'SMA Test Regular',
             'implementation_estimate' => now(),
         ]);
@@ -182,7 +177,6 @@ class TimelineResourceTest extends TestCase
         $record = RegistrationData::factory()->create([
             'users_id' => $admin->id,
             'status_id' => $status->id,
-            'status_color' => 'green',
             'schools' => 'SMA Test View Admin',
             'implementation_estimate' => now(),
         ]);
@@ -212,7 +206,6 @@ class TimelineResourceTest extends TestCase
         $record = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $status->id,
-            'status_color' => 'green',
             'schools' => 'SMA Test View Non Admin',
             'implementation_estimate' => now(),
         ]);

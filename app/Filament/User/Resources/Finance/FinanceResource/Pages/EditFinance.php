@@ -4,7 +4,6 @@ namespace App\Filament\User\Resources\Finance\FinanceResource\Pages;
 
 use App\Filament\Components\Support\LogsStatusChange;
 use App\Filament\User\Resources\Finance\FinanceResource;
-use App\Models\Status;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
@@ -48,16 +47,5 @@ class EditFinance extends EditRecord
     protected function afterSave(): void
     {
         $this->logStatusChange();
-    }
-
-    protected function mutateFormDataBeforeSave(array $data): array
-    {
-        $status = Status::find($data['status_id']);
-
-        if ($status) {
-            $data['status_color'] = $status->color;
-        }
-
-        return $data;
     }
 }

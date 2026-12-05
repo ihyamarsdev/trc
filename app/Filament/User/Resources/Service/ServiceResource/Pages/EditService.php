@@ -78,10 +78,6 @@ class EditService extends EditRecord
 
         }
 
-        if ($status) {
-            $data['status_color'] = $status->color;
-        }
-
         return $data;
     }
 

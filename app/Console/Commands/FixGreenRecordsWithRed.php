@@ -76,10 +76,7 @@ class FixGreenRecordsWithRed extends Command
                     $registration = RegistrationData::find($regId);
 
                     if ($registration) {
-                        $greenStatus = Status::find($currentLatestLog->status_id);
-
                         $registration->status_id = $currentLatestLog->status_id;
-                        $registration->status_color = $greenStatus?->color ?? 'green';
                         $registration->saveQuietly();
 
                         $fixedCount++;

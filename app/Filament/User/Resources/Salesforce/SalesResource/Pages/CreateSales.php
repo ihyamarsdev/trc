@@ -54,7 +54,6 @@ class CreateSales extends CreateRecord
         $status = Status::where('order', 1)->first();
 
         $data['status_id'] = $status?->id ?? 28;
-        $data['status_color'] = $status?->color ?? 'red';
 
         // monthYear aman dibentuk (jika date_register diisi)
         if (! empty($data['date_register'])) {

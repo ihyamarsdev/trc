@@ -42,7 +42,6 @@ class FixGreenRecordsWithRedTest extends TestCase
         $record = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $redStatus->id,
-            'status_color' => 'red',
             'implementation_estimate' => now()->subDays(5),
         ]);
 
@@ -73,7 +72,7 @@ class FixGreenRecordsWithRedTest extends TestCase
         $record->refresh();
 
         $this->assertEquals($greenStatus->id, $record->status_id);
-        $this->assertEquals('green', $record->status_color);
+        $this->assertEquals('green', $record->status->color);
         $this->assertEquals('green', $record->latestStatusLog->status->color);
         $this->assertDatabaseMissing('registration_statuses', [
             'id' => $erroneousRedLog->id,
@@ -112,7 +111,6 @@ class FixGreenRecordsWithRedTest extends TestCase
         $greenRecord = RegistrationData::factory()->create([
             'users_id' => $user->id,
             'status_id' => $greenStatus->id,
-            'status_color' => 'green',
             'implementation_estimate' => now()->subDays(5),
         ]);
 
@@ -128,6 +126,6 @@ class FixGreenRecordsWithRedTest extends TestCase
         $greenRecord->refresh();
 
         $this->assertEquals($greenStatus->id, $greenRecord->status_id);
-        $this->assertEquals('green', $greenRecord->status_color);
+        $this->assertEquals('green', $greenRecord->status->color);
     }
 }

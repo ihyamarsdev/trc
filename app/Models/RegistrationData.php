@@ -37,7 +37,6 @@ class RegistrationData extends Model
         'counselor_coordinators_phone',
         'proctors',
         'proctors_phone',
-        'status_color',
         'notes',
 
         'group',

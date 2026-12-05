@@ -93,7 +93,6 @@ class StatusTransition
             foreach ($toChange->pluck('id')->chunk(500) as $ids) {
                 RegistrationData::query()->whereKey($ids)->update([
                     'status_id' => $to->id,
-                    'status_color' => $to->color,
                     'updated_at' => $now,
                 ]);
 
@@ -117,7 +116,7 @@ class StatusTransition
     public static function revertOverdue(RegistrationData $record, Status $red): void
     {
         DB::transaction(function () use ($record, $red): void {
-            $record->forceFill(['status_id' => $red->id, 'status_color' => $red->color])->saveQuietly();
+            $record->forceFill(['status_id' => $red->id])->saveQuietly();
 
             self::log($record, $record->users_id, 'Melewati estimasi pelaksanaan');
         });
@@ -145,7 +144,7 @@ class StatusTransition
         }
 
         DB::transaction(function () use ($record, $yellow, $userId): void {
-            $record->forceFill(['status_id' => $yellow->id, 'status_color' => $yellow->color])->saveQuietly();
+            $record->forceFill(['status_id' => $yellow->id])->saveQuietly();
 
             self::log($record, $userId, 'Otomatis: data wajib sudah lengkap');
         });

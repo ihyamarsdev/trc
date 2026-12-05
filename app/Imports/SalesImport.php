@@ -99,7 +99,6 @@ class SalesImport implements ToModel, WithHeadingRow
 
             'users_id' => Auth::id(),
             'status_id' => $statusRecord?->id,
-            'status_color' => $statusRecord?->color,
 
         ]);
 

@@ -25,15 +25,15 @@ class SalesLeaderboardTest extends TestCase
         $b = User::create(['name' => 'Sales Beta', 'email' => 'b@x.com', 'password' => 'x']);
         $this->actingAs($a);
 
-        $reg = fn (User $u, string $type, int $students, string $years, array $logs, ?string $color = null) => RegistrationData::withoutEvents(function () use ($u, $type, $students, $years, $logs, $color, $s) {
-            $r = RegistrationData::factory()->create(['users_id' => $u->id, 'type' => $type, 'student_count' => $students, 'years' => $years, 'status_color' => $color]);
+        $reg = fn (User $u, string $type, int $students, string $years, array $logs) => RegistrationData::withoutEvents(function () use ($u, $type, $students, $years, $logs, $s) {
+            $r = RegistrationData::factory()->create(['users_id' => $u->id, 'type' => $type, 'student_count' => $students, 'years' => $years]);
             foreach ($logs as $log) {
                 DB::table('registration_statuses')->insert(['registration_id' => $r->id, 'status_id' => $s[$log], 'user_id' => $u->id, 'created_at' => now(), 'updated_at' => now()]);
             }
         });
 
         $reg($a, 'anbk', 100, '2026', ['red', 'green']);
-        $reg($a, 'tka', 50, '2026', ['yellow'], 'green'); // stale status_color must be ignored
+        $reg($a, 'tka', 50, '2026', ['yellow']);
         $reg($a, 'anbk', 30, '2025', []);
         $reg($b, 'anbk', 200, '2026', ['green']);
 
