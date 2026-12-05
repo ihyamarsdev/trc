@@ -67,7 +67,7 @@ class ServiceResource extends Resource
             ->paginated([50, 100, 200])
             ->modifyQueryUsing(
                 function (Builder $query) {
-                    RegistrationData::updateOverdueYellowStatuses();
+                    once(fn () => RegistrationData::updateOverdueYellowStatuses()); // Filament builds the table query several times per render
 
                     return $query
                         ->with(['latestStatusLog.status', 'status'])

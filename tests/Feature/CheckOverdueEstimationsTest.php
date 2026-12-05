@@ -2,11 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Filament\User\Resources\Salesforce\SalesResource\Pages\ListSales;
+use App\Filament\User\Resources\Service\ServiceResource\Pages\ListServices;
 use App\Models\RegistrationData;
 use App\Models\RegistrationStatus;
 use App\Models\Status;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class CheckOverdueEstimationsTest extends TestCase
@@ -186,5 +193,42 @@ class CheckOverdueEstimationsTest extends TestCase
         $this->assertEquals($greenStatus->id, $greenRecord->status_id);
         $this->assertEquals('green', $greenRecord->status_color);
         $this->assertEquals('green', $greenRecord->latestStatusLog->status->color);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: class-string}>
+     */
+    public static function listPagesThatRevertOverdue(): array
+    {
+        return ['sales' => ['sales', ListSales::class], 'service' => ['service', ListServices::class]];
+    }
+
+    /**
+     * @param  class-string  $page
+     */
+    #[DataProvider('listPagesThatRevertOverdue')]
+    public function test_list_page_reverts_overdue_records_with_one_lookup_per_render(string $role, string $page): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('user'));
+        Role::findOrCreate($role);
+        $user = User::create(['name' => 'U', 'email' => 'u@example.com', 'password' => 'x']);
+        $user->assignRole($role);
+        $this->actingAs($user);
+
+        $red = Status::create(['name' => 'Merah', 'description' => 'd', 'color' => 'red', 'order' => 1, 'category' => $role]);
+        $yellow = Status::create(['name' => 'Kuning', 'description' => 'd', 'color' => 'yellow', 'order' => 2, 'category' => $role]);
+        $record = RegistrationData::withoutEvents(fn () => RegistrationData::factory()->create([
+            'users_id' => $user->id,
+            'status_id' => $yellow->id,
+            'implementation_estimate' => now()->subDay(),
+            'years' => now('Asia/Jakarta')->format('Y'),
+        ]));
+
+        DB::enableQueryLog();
+        Livewire::test($page)->loadTable();
+        $lookups = collect(DB::getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], '"implementation_estimate" <'));
+
+        $this->assertCount(1, $lookups);
+        $this->assertSame($red->id, $record->fresh()->status_id);
     }
 }

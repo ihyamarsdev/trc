@@ -71,7 +71,7 @@ class SalesResource extends Resource
             ->recordAction('view')
             ->modifyQueryUsing(
                 function (Builder $query) {
-                    RegistrationData::updateOverdueYellowStatuses();
+                    once(fn () => RegistrationData::updateOverdueYellowStatuses()); // Filament builds the table query several times per render
 
                     return $query
                         ->with(['latestStatusLog.status', 'status'])
