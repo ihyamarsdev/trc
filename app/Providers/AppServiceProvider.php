@@ -17,9 +17,8 @@ class AppServiceProvider extends ServiceProvider
         // $this->app->register(Maatwebsite\Excel\ExcelServiceProvider::class);
         // $this->app->register(Barryvdh\DomPDF\ServiceProvider::class);
         // $this->app->register(Barryvdh\Snappy\ServiceProvider::class);
-        // $this->app->register(HayderHatem\FilamentExcelImport\FilamentExcelImportServiceProvider::class);
 
-        if ($this->app->environment('APP_ENV') == 'local') {
+        if ($this->app->environment('local')) {
             $this->app->register(IdeHelperServiceProvider::class);
         }
 
@@ -30,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if ($this->app->environment('APP_ENV') == 'production') {
+        if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
     }

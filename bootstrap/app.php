@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->trustProxies(at: '*');
+        $middleware->redirectGuestsTo(fn () => route('filament.user.auth.login'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

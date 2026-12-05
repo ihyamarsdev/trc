@@ -101,11 +101,21 @@ class DocumentDownloadTest extends TestCase
         $this->assertStringContainsString('SMAN 1 Contoh Utama.pdf', $response->headers->get('Content-Disposition'));
     }
 
-    public function test_guests_cannot_download(): void
+    public function test_guests_are_sent_to_login(): void
     {
         $record = $this->record();
 
-        $this->get(route('rasyidu.spk-tka.download', $record))->assertForbidden();
+        $this->get(route('rasyidu.spk-tka.download', $record))->assertRedirect(route('filament.user.auth.login'));
+    }
+
+    public function test_roles_outside_finance_and_admin_cannot_download(): void
+    {
+        $record = $this->record();
+        Role::findOrCreate('sales');
+        $user = User::create(['name' => 'Sales', 'email' => 'sales@example.com', 'password' => bcrypt('password')]);
+        $user->assignRole('sales');
+
+        $this->actingAs($user)->get(route('rasyidu.invoice.download', $record))->assertForbidden();
     }
 
     public function test_the_download_is_announced_to_the_user(): void

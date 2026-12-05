@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Filament\Components\Support\DocumentData;
 use App\Filament\Components\Support\DocumentTemplate;
+use App\Livewire\DocumentWorkbench;
 use App\Models\RegistrationData;
 use Filament\Notifications\Notification;
 use Illuminate\Http\Response;
@@ -41,6 +42,7 @@ class DocumentController extends Controller
     private function deliver(RegistrationData $record, string $company, string $document, string $label): Response
     {
         $user = Auth::user() ?? abort(403);
+        abort_unless($user->hasRole(DocumentWorkbench::ROLES), 403);
 
         $pdf = DocumentTemplate::pdf($company, $document, DocumentData::for($document, $record));
 

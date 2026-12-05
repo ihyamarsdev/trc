@@ -11,6 +11,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ListSales extends ListRecords
@@ -33,10 +34,20 @@ class ListSales extends ListRecords
                 ->label('Import')
                 ->icon('heroicon-o-arrow-up-tray')
                 ->form([
-                    FileUpload::make('attachment'),
+                    FileUpload::make('attachment')
+                        ->required()
+                        ->disk('local')
+                        ->directory('imports')
+                        ->acceptedFileTypes([
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                            'application/vnd.ms-excel',
+                            'text/csv',
+                        ]),
                 ])
                 ->action(function (array $data) {
-                    $file = public_path('storage/'.$data['attachment']);
+                    // resolved through the disk so a tampered path cannot point outside storage/app/imports
+                    abort_unless(str_starts_with((string) $data['attachment'], 'imports/') && ! str_contains((string) $data['attachment'], '..'), 422);
+                    $file = Storage::disk('local')->path($data['attachment']);
 
                     try {
                         Excel::import(new SalesImport, $file);
